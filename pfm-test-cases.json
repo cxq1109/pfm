@@ -1,0 +1,609 @@
+{
+  "info": {
+    "name": "PFM 个人财务管理 - 系统测试用例",
+    "description": "覆盖账户、记账、分类、预算、AI助手、用户认证 6 大模块，含正常流程、E2E、异常边界。导入 Apifox 选择 Postman 格式。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gateway", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. 健康检查",
+      "item": [
+        {
+          "name": "账户服务 /account/health",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gateway}}/account/health", "host": ["{{gateway}}"], "path": ["account", "health"] }
+          }
+        },
+        {
+          "name": "预算服务 /budget/health",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{gateway}}/budget/health", "host": ["{{gateway}}"], "path": ["budget", "health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. 用户服务 (User Service)",
+      "item": [
+        {
+          "name": "POST /user/register - 注册新用户",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"testuser\",\"password\":\"123456\",\"nickname\":\"测试用户\"}"
+            },
+            "url": { "raw": "{{gateway}}/user/register", "host": ["{{gateway}}"], "path": ["user", "register"] }
+          }
+        },
+        {
+          "name": "POST /user/login - 用户登录",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{gateway}}/user/login?username=testuser&password=123456",
+              "host": ["{{gateway}}"], "path": ["user", "login"],
+              "query": [
+                { "key": "username", "value": "testuser" },
+                { "key": "password", "value": "123456" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /user/register - 重复用户名注册",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"testuser\",\"password\":\"123456\",\"nickname\":\"重复注册\"}"
+            },
+            "url": { "raw": "{{gateway}}/user/register", "host": ["{{gateway}}"], "path": ["user", "register"] }
+          }
+        },
+        {
+          "name": "POST /user/login - 密码错误",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{gateway}}/user/login?username=testuser&password=wrongpassword",
+              "host": ["{{gateway}}"], "path": ["user", "login"],
+              "query": [
+                { "key": "username", "value": "testuser" },
+                { "key": "password", "value": "wrongpassword" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. 账户服务 (Account Service)",
+      "item": [
+        {
+          "name": "POST /account/create - 创建储蓄卡账户",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"accountName\":\"招商银行储蓄卡\",\"accountType\":1,\"balance\":10000.00,\"currency\":\"CNY\"}"
+            },
+            "url": { "raw": "{{gateway}}/account/create", "host": ["{{gateway}}"], "path": ["account", "create"] }
+          }
+        },
+        {
+          "name": "POST /account/create - 创建电子钱包",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"accountName\":\"支付宝\",\"accountType\":3,\"balance\":5000.00,\"currency\":\"CNY\"}"
+            },
+            "url": { "raw": "{{gateway}}/account/create", "host": ["{{gateway}}"], "path": ["account", "create"] }
+          }
+        },
+        {
+          "name": "POST /account/create - 缺accountName校验",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"balance\":100.00,\"currency\":\"CNY\"}"
+            },
+            "url": { "raw": "{{gateway}}/account/create", "host": ["{{gateway}}"], "path": ["account", "create"] }
+          }
+        },
+        {
+          "name": "PUT /account/updateBalance - 支出扣减余额",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{gateway}}/account/updateBalance?accountId=1&amount=-88.50",
+              "host": ["{{gateway}}"], "path": ["account", "updateBalance"],
+              "query": [
+                { "key": "accountId", "value": "1" },
+                { "key": "amount", "value": "-88.50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /account/updateBalance - 收入增加余额",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{gateway}}/account/updateBalance?accountId=1&amount=5000.00",
+              "host": ["{{gateway}}"], "path": ["account", "updateBalance"],
+              "query": [
+                { "key": "accountId", "value": "1" },
+                { "key": "amount", "value": "5000.00" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /account/refundBalance - 退回余额",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{gateway}}/account/refundBalance?accountId=1&amount=50.00",
+              "host": ["{{gateway}}"], "path": ["account", "refundBalance"],
+              "query": [
+                { "key": "accountId", "value": "1" },
+                { "key": "amount", "value": "50.00" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. 分类管理 (Category)",
+      "item": [
+        {
+          "name": "GET /transaction/category/list - 查询系统预设+自定义分类",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/transaction/category/list?userId=1",
+              "host": ["{{gateway}}"], "path": ["transaction", "category", "list"],
+              "query": [{ "key": "userId", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "POST /transaction/category/addCustom - 添加自定义分类",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{gateway}}/transaction/category/addCustom?userId=1&name=宠物用品",
+              "host": ["{{gateway}}"], "path": ["transaction", "category", "addCustom"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "name", "value": "宠物用品" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /transaction/category/addCustom - 重复分类校验",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{gateway}}/transaction/category/addCustom?userId=1&name=宠物用品",
+              "host": ["{{gateway}}"], "path": ["transaction", "category", "addCustom"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "name", "value": "宠物用品" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. 记账服务 (Transaction Service)",
+      "item": [
+        {
+          "name": "POST /transaction/add - 记录一笔支出 (MQ异步同步账户+预算)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"accountId\":1,\"categoryId\":1,\"amount\":-88.50,\"type\":1,\"description\":\"午餐外卖\",\"transactionTime\":\"2026-06-22 12:30:00\"}"
+            },
+            "url": { "raw": "{{gateway}}/transaction/add", "host": ["{{gateway}}"], "path": ["transaction", "add"] }
+          }
+        },
+        {
+          "name": "POST /transaction/add - 记录一笔收入",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"accountId\":1,\"categoryId\":1,\"amount\":5000.00,\"type\":2,\"description\":\"工资\",\"transactionTime\":\"2026-06-22 09:00:00\"}"
+            },
+            "url": { "raw": "{{gateway}}/transaction/add", "host": ["{{gateway}}"], "path": ["transaction", "add"] }
+          }
+        },
+        {
+          "name": "POST /transaction/add - 多笔不同分类支出",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"accountId\":1,\"categoryId\":2,\"amount\":-15.00,\"type\":1,\"description\":\"地铁通勤\",\"transactionTime\":\"2026-06-22 08:00:00\"}"
+            },
+            "url": { "raw": "{{gateway}}/transaction/add", "host": ["{{gateway}}"], "path": ["transaction", "add"] }
+          }
+        },
+        {
+          "name": "POST /transaction/add - 大额支出",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"accountId\":1,\"categoryId\":3,\"amount\":-2999.00,\"type\":1,\"description\":\"购买电子产品\",\"transactionTime\":\"2026-06-22 14:00:00\"}"
+            },
+            "url": { "raw": "{{gateway}}/transaction/add", "host": ["{{gateway}}"], "path": ["transaction", "add"] }
+          }
+        },
+        {
+          "name": "GET /transaction/monthStats - 月统计(全部分类)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/transaction/monthStats?userId=1&month=2026-06",
+              "host": ["{{gateway}}"], "path": ["transaction", "monthStats"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "month", "value": "2026-06" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /transaction/monthStats - 按分类筛选",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/transaction/monthStats?userId=1&month=2026-06&categoryId=1",
+              "host": ["{{gateway}}"], "path": ["transaction", "monthStats"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "month", "value": "2026-06" },
+                { "key": "categoryId", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /transaction/monthStats - 分页查询",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/transaction/monthStats?userId=1&month=2026-06&pageNo=1&pageSize=2",
+              "host": ["{{gateway}}"], "path": ["transaction", "monthStats"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "month", "value": "2026-06" },
+                { "key": "pageNo", "value": "1" },
+                { "key": "pageSize", "value": "2" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /transaction/delete - 删除流水 (MQ异步回滚账户+预算)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{gateway}}/transaction/delete?id=1",
+              "host": ["{{gateway}}"], "path": ["transaction", "delete"],
+              "query": [{ "key": "id", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "DELETE /transaction/delete - 删除不存在的流水",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{gateway}}/transaction/delete?id=99999",
+              "host": ["{{gateway}}"], "path": ["transaction", "delete"],
+              "query": [{ "key": "id", "value": "99999" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. 预算服务 (Budget Service)",
+      "item": [
+        {
+          "name": "POST /budget/set - 设置月度预算",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"categoryId\":1,\"budgetAmount\":2000.00,\"currentSpent\":0,\"month\":\"2026-06\"}"
+            },
+            "url": { "raw": "{{gateway}}/budget/set", "host": ["{{gateway}}"], "path": ["budget", "set"] }
+          }
+        },
+        {
+          "name": "POST /budget/set - 为分类2设预算",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"categoryId\":2,\"budgetAmount\":500.00,\"currentSpent\":0,\"month\":\"2026-06\"}"
+            },
+            "url": { "raw": "{{gateway}}/budget/set", "host": ["{{gateway}}"], "path": ["budget", "set"] }
+          }
+        },
+        {
+          "name": "PUT /budget/updateAndCheck - 更新预算并检查(支出)",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{gateway}}/budget/updateAndCheck?userId=1&categoryId=1&amount=-88.50",
+              "host": ["{{gateway}}"], "path": ["budget", "updateAndCheck"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "categoryId", "value": "1" },
+                { "key": "amount", "value": "-88.50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /budget/updateAndCheck - 收入不消耗预算",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{gateway}}/budget/updateAndCheck?userId=1&categoryId=1&amount=100.00",
+              "host": ["{{gateway}}"], "path": ["budget", "updateAndCheck"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "categoryId", "value": "1" },
+                { "key": "amount", "value": "100.00" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /budget/updateAndCheck - 超支预警 (金额超过预算)",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{gateway}}/budget/updateAndCheck?userId=1&categoryId=1&amount=-5000.00",
+              "host": ["{{gateway}}"], "path": ["budget", "updateAndCheck"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "categoryId", "value": "1" },
+                { "key": "amount", "value": "-5000.00" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /budget/refund - 回滚预算(删除流水撤销)",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{gateway}}/budget/refund?userId=1&categoryId=1&amount=88.50&month=2026-06",
+              "host": ["{{gateway}}"], "path": ["budget", "refund"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "categoryId", "value": "1" },
+                { "key": "amount", "value": "88.50" },
+                { "key": "month", "value": "2026-06" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. AI 助手 (AI Service)",
+      "item": [
+        {
+          "name": "GET /ai/chat - 通用财务问答",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/ai/chat?userId=1&month=2026-06&question=我这个月的总支出和总收入是多少？帮我分析一下",
+              "host": ["{{gateway}}"], "path": ["ai", "chat"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "month", "value": "2026-06" },
+                { "key": "question", "value": "我这个月的总支出和总收入是多少？帮我分析一下" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /ai/chat - 按分类分析 (带categoryId)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/ai/chat?userId=1&month=2026-06&question=帮我分析餐饮支出&categoryId=1",
+              "host": ["{{gateway}}"], "path": ["ai", "chat"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "month", "value": "2026-06" },
+                { "key": "question", "value": "帮我分析餐饮支出" },
+                { "key": "categoryId", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /ai/chat - 省钱建议",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/ai/chat?userId=1&month=2026-06&question=请给出具体的省钱建议",
+              "host": ["{{gateway}}"], "path": ["ai", "chat"],
+              "query": [
+                { "key": "userId", "value": "1" },
+                { "key": "month", "value": "2026-06" },
+                { "key": "question", "value": "请给出具体的省钱建议" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. 端到端流程 (E2E)",
+      "item": [
+        {
+          "name": "E2E-01: 注册用户",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"e2euser\",\"password\":\"123456\",\"nickname\":\"端到端测试\"}" },
+            "url": { "raw": "{{gateway}}/user/register", "host": ["{{gateway}}"], "path": ["user", "register"] }
+          }
+        },
+        {
+          "name": "E2E-02: 用户登录获取Token",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{gateway}}/user/login?username=e2euser&password=123456",
+              "host": ["{{gateway}}"], "path": ["user", "login"],
+              "query": [
+                { "key": "username", "value": "e2euser" },
+                { "key": "password", "value": "123456" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "E2E-03: 创建账户",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"userId\":100,\"accountName\":\"E2E测试储蓄卡\",\"accountType\":1,\"balance\":10000.00,\"currency\":\"CNY\"}" },
+            "url": { "raw": "{{gateway}}/account/create", "host": ["{{gateway}}"], "path": ["account", "create"] }
+          }
+        },
+        {
+          "name": "E2E-04: 为分类1设置月预算2000",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"userId\":100,\"categoryId\":1,\"budgetAmount\":2000.00,\"currentSpent\":0,\"month\":\"2026-06\"}" },
+            "url": { "raw": "{{gateway}}/budget/set", "host": ["{{gateway}}"], "path": ["budget", "set"] }
+          }
+        },
+        {
+          "name": "E2E-05: 添加自定义分类",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{gateway}}/transaction/category/addCustom?userId=100&name=健身",
+              "host": ["{{gateway}}"], "path": ["transaction", "category", "addCustom"],
+              "query": [{ "key": "userId", "value": "100" }, { "key": "name", "value": "健身" }]
+            }
+          }
+        },
+        {
+          "name": "E2E-06: 记账-支出150 (触发MQ→扣余额+更新预算)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"userId\":100,\"accountId\":1,\"categoryId\":1,\"amount\":-150.00,\"type\":1,\"description\":\"超市购物\",\"transactionTime\":\"2026-06-22 18:00:00\"}" },
+            "url": { "raw": "{{gateway}}/transaction/add", "host": ["{{gateway}}"], "path": ["transaction", "add"] }
+          }
+        },
+        {
+          "name": "E2E-07: 记账-支出320 (第二笔)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"userId\":100,\"accountId\":1,\"categoryId\":2,\"amount\":-320.00,\"type\":1,\"description\":\"请客吃饭\",\"transactionTime\":\"2026-06-22 19:30:00\"}" },
+            "url": { "raw": "{{gateway}}/transaction/add", "host": ["{{gateway}}"], "path": ["transaction", "add"] }
+          }
+        },
+        {
+          "name": "E2E-08: 记账-收入800",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"userId\":100,\"accountId\":1,\"categoryId\":1,\"amount\":800.00,\"type\":2,\"description\":\"兼职收入\",\"transactionTime\":\"2026-06-22 20:00:00\"}" },
+            "url": { "raw": "{{gateway}}/transaction/add", "host": ["{{gateway}}"], "path": ["transaction", "add"] }
+          }
+        },
+        {
+          "name": "E2E-09: 查看月统计 (验证支出470 收入800)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/transaction/monthStats?userId=100&month=2026-06",
+              "host": ["{{gateway}}"], "path": ["transaction", "monthStats"],
+              "query": [{ "key": "userId", "value": "100" }, { "key": "month", "value": "2026-06" }]
+            }
+          }
+        },
+        {
+          "name": "E2E-10: AI财务分析",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/ai/chat?userId=100&month=2026-06&question=分析我的收支情况并给出优化建议",
+              "host": ["{{gateway}}"], "path": ["ai", "chat"],
+              "query": [
+                { "key": "userId", "value": "100" },
+                { "key": "month", "value": "2026-06" },
+                { "key": "question", "value": "分析我的收支情况并给出优化建议" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "E2E-11: 删除第一笔流水 (触发MQ→退回余额+回滚预算)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{gateway}}/transaction/delete?id=1",
+              "host": ["{{gateway}}"], "path": ["transaction", "delete"],
+              "query": [{ "key": "id", "value": "1" }]
+            }
+          }
+        },
+        {
+          "name": "E2E-12: 验证删除后月统计 (支出应为320)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{gateway}}/transaction/monthStats?userId=100&month=2026-06",
+              "host": ["{{gateway}}"], "path": ["transaction", "monthStats"],
+              "query": [{ "key": "userId", "value": "100" }, { "key": "month", "value": "2026-06" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+server:
+  port: 8060 # 或者是你规划给用户服务的未占用端口
+
+spring:
+  application:
+    name: user-service # Nacos 中的服务名称
+
+  # 数据库连接配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/pfm_user?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456 # 替换成你的 MySQL 密码
+
+  # Nacos 注册中心配置
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848 # 替换成你的 Nacos 地址
+
+# MyBatis-Plus 日志打印（方便控制台看 SQL）
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
