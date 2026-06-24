@@ -1,0 +1,16 @@
+server:
+  port: 8040
+
+spring:
+  application:
+    name: ai-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+
+# 自定义大模型配置
+ai:
+  api-key: "sk-e143830bf60345e5a605c412c3d6f792"
+  base-url: "https://api.deepseek.com/v1"
+  model: "deepseek-v4-pro"

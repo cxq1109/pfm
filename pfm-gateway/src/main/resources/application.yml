@@ -1,0 +1,48 @@
+server:
+  port: 8080 # 网关对外统一端口
+
+spring:
+  application:
+    name: pfm-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848 # 注册到 Nacos
+
+    gateway:
+      # 开启网关从 Nacos 动态发现服务的能力
+      discovery:
+        locator:
+          enabled: true
+
+      # 核心路由策略配置
+      routes:
+        # 1. 账户服务路由
+        - id: account_route
+          uri: lb://account-service # lb 代表 LoadBalance 负载均衡，去 Nacos 找对应服务
+          predicates:
+            - Path=/account/** # 只要请求路径是以 /account/ 开头的，就转发给 account-service
+
+        # 2. 记账服务路由
+        - id: transaction_route
+          uri: lb://Transaction-service
+          predicates:
+            - Path=/transaction/** # 只要请求路径是以 /transaction/ 开头的，就转发给 transaction-service
+
+        # 3. 预算服务路由
+        - id: budget_route
+          uri: lb://budget-service
+          predicates:
+            - Path=/budget/** # 只要请求路径是以 /budget/ 开头的，就转发给 budget-service
+
+        # 4. 智能助手服务路由
+        - id: ai_route
+          uri: lb://ai-service
+          predicates:
+            - Path=/ai/**
+
+        # 5. 用户服务路由
+        - id: user_route
+          uri: lb://user-service
+          predicates:
+            - Path=/user/**

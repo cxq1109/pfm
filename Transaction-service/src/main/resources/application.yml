@@ -1,0 +1,31 @@
+server:
+  port: 8020 # 记账微服务固定端口 8020
+
+spring:
+  application:
+    name: Transaction-service # Nacos 注册的服务名，非常重要
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848 # 你的本地 Nacos 地址
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 注意此处连接的是我们在上一步创建的 pfm_transaction 独立数据库
+    url: jdbc:mysql://localhost:3306/pfm_transaction?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root     # 改成你本地的 MySQL 用户名
+    password: 123456     # 改成你本地的 MySQL 密码
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        acknowledge-mode: auto # 开启自动确认消息机制
+
+# MyBatis-Plus 相关配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 在控制台打印 SQL，方便调试
